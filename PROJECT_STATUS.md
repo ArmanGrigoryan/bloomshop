@@ -4,7 +4,7 @@
 
 ## Links
 - Repo: https://github.com/ArmanGrigoryan/bloomshop (branch `main`)
-- Live demo: PENDING
+- Live demo: https://bloomshop-flame.vercel.app (Vercel Hobby + Neon free Postgres, eu-central-1)
 - Demo logins (fake): `owner@bloomshop.demo` (owner), `staff@bloomshop.demo` (staff), password `demo1234`
 
 ## Architecture
@@ -13,6 +13,7 @@ Same foundation as 01-04, new domain: Category/Product/Variant (stock, low-stock
 ## Verified (actually run)
 - `npx vitest run`: 23 passed (seasonal ranges incl. year wrap, zone matching and fees, date/window validation, workflow, server pricing, client price ignored, empty cart, season enforcement, stock decrement/restore on cancel, oversell rejected with untouched stock, multi-line rollback, 4 simultaneous orders for 2 items -> exactly 2 succeed, per-window limit, past/too-soon/closed/bad window).
 - Playwright e2e locally: 4 passed (shop -> cart -> checkout with zone + free delivery summary, gift message, order placed, cart emptied, staff sees low-stock alert, order queue and prep sheet, only the next status offered, status follows on customer page, cancel; out-of-season product not orderable; staff blocked from owner pages; EN/NL/FR homepages).
+- Playwright e2e against the production URL: 4 passed.
 - `npm run build`, `npx tsc --noEmit`, `npx eslint src prisma` clean; `node scripts/check-i18n.mjs` ok.
 
 ## Known limitations
