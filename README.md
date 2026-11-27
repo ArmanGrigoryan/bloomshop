@@ -1,12 +1,13 @@
-# BloomShop – car detailing booking and workflow demo
+# BloomShop – flower shop ordering and delivery demo
 
-A demo car detailing website with a transparent price estimate, date booking with daily capacity, and a staff workflow. **Fictional business, demo data only.**
+A demo flower shop with a cart, checkout, delivery zones, stock control and a staff order queue. **Fictional business, demo data only.**
 Languages: English (default), Dutch, French (`/en`, `/nl`, `/fr`).
 
 ## What it does
-- **Customer:** pick a vehicle size (small, sedan, SUV, van), a package (express wash, full detail, protection plus) and optional add-ons. The estimate is **calculated on the server**: `package price x vehicle multiplier + add-ons`, with a clear "estimate only" disclaimer. Then choose a day (closed or full days are refused) and send the request. A private link shows live job progress and allows cancelling until check-in. Also: packages page with JSON-LD, before/after gallery (inline illustrations), FAQ with FAQPage JSON-LD.
-- **Staff admin (`/en/admin`):** dashboard (jobs today, upcoming, estimated sales from demo data, work queue, package popularity), jobs list with search/filter and the strict workflow **booked -> checked in -> in progress -> quality check -> completed** (steps cannot be skipped; cancel only before work starts). Owners also manage packages, add-ons, vehicle multipliers, daily capacity and closed weekdays, customers and the activity log. Staff users run jobs only.
-- **Capacity is enforced on the server:** bookings for one day are serialized with a PostgreSQL advisory lock, so simultaneous requests can never exceed the daily capacity (tested with 5 parallel requests for 3 spots).
+- **Customer:** browse bouquets, plants and seasonal flowers (stock and season shown), pick a size, add to cart (kept in the browser), then check out: delivery to a postcode zone or pickup, recipient details, a date and time window, a gift message and notes. Payment is **simulated**. A private link shows live order status and allows cancelling until preparation starts.
+- **Server-side rules:** every cart line is priced from the database; delivery zone and fee come from the postcode (fee waived above a threshold in the city zone, never for pickup); the date must respect lead time, closed weekdays and valid windows; each date + window has a maximum number of orders; seasonal products cannot be ordered out of season.
+- **Stock safety:** stock is decremented atomically (`UPDATE ... WHERE stock >= qty`) inside a transaction, so simultaneous orders can never oversell, a failed line rolls the whole order back, a database `CHECK` keeps stock non-negative, and cancelling restores stock.
+- **Staff admin (`/en/admin`):** dashboard (orders today, open orders, sales from demo data, best sellers, low-stock alerts, upcoming delivery/pickup workload), orders with search/filter and the workflow **placed -> accepted -> preparing -> ready -> out for delivery -> delivered** (pickup skips "out for delivery"; cancel only before preparing), a **print-friendly preparation sheet** per date, and for owners: products/variants (price, stock, low-stock level, active), delivery zones and the activity log.
 
 ## Stack
 Next.js 16 (App Router) · TypeScript · Tailwind CSS 4 · PostgreSQL + Prisma 7 · Auth.js (credentials) · Zod · Vitest · Playwright
@@ -26,7 +27,7 @@ Demo logins (fake accounts, password `demo1234`): `owner@bloomshop.demo` (owner)
 
 ## Tests
 ```bash
-npm test                    # unit + integration tests (integration tests use the database in .env)
+npm test                    # unit + integration tests (integration tests use the database in .env; stock is restored afterwards)
 npm run build && npx playwright test   # end-to-end workflow (BASE_URL=... to test a deployment)
 node scripts/check-i18n.mjs # EN/NL/FR dictionaries have identical keys
 ```
@@ -35,10 +36,9 @@ node scripts/check-i18n.mjs # EN/NL/FR dictionaries have identical keys
 Vercel (Hobby) + Neon (free Postgres). Set `DATABASE_URL` (pooled), `DIRECT_URL`, `AUTH_SECRET`, `AUTH_TRUST_HOST=true`, `NEXT_PUBLIC_SITE_URL` in the Vercel project settings, then deploy.
 
 ## SEO and privacy notes
-Unique titles/descriptions, canonical + hreflang, Open Graph, `sitemap.xml`, `robots.txt`, Schema.org JSON-LD (`AutoWash`, `ItemList` of `Service`, `FAQPage`); no invented address, rating or phone. Admin, login, booking-token and lookup pages are `noindex`, disallowed in robots and excluded from the sitemap. Technical SEO does not guarantee rankings.
-Only name, email, optional phone and a free-text vehicle description are collected. **Registration plates are not collected.** The privacy page is a placeholder to replace before real use.
+Unique titles/descriptions, canonical + hreflang, Open Graph, `sitemap.xml`, `robots.txt`, Schema.org JSON-LD (`Florist`, `Product` with `Offer` availability); no invented address, rating or phone. Cart, checkout, order-token, lookup, login and admin pages are `noindex`; admin/login/order paths are disallowed in robots and none are in the sitemap. Technical SEO does not guarantee rankings.
+Collected data: buyer name/email/optional phone, recipient name/optional phone, delivery address, gift message. No card data is ever collected. The privacy page is a placeholder to replace before real use.
 
 ## Simulated / simplified
-- No emails, no payments. Prices are estimates only.
-- Date-level capacity (no hourly slots or individual bays).
-- Gallery uses drawn illustrations, not photos.
+- No emails, no payments. Product images are drawn illustrations.
+- Times are shop-local dates; no timezone/DST handling. Product catalogue editing is limited to price, stock, low-stock level and active flag (no create/delete UI).

@@ -2,14 +2,14 @@
 
 /* BloomShop identity: warm charcoal, brass and cream, serif display type. */
 :root {
-  --bg: #eef3f6;
-  --surface: #ffffff;
-  --ink: #0e1a2b;
-  --muted: #4d5f73;
-  --line: #cfdbe4;
-  --brass: #0b6f8f;
+  --bg: #fff7ef;
+  --surface: #fffdf9;
+  --ink: #2d2018;
+  --muted: #6b5a4e;
+  --line: #ecd9c6;
+  --brass: #b5422b;
   --brass-ink: #ffffff;
-  --charcoal: #0e1a2b;
+  --charcoal: #3b2418;
   --danger: #a3261c;
   --ok: #2f6b3a;
 }

@@ -16,10 +16,9 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   const n = d.admin.nav;
   const items = [
     ["", n.dashboard],
-    ["/jobs", n.jobs],
-    ...(user.role === "OWNER"
-      ? [["/packages", n.packages], ["/customers", n.customers], ["/settings", n.settings], ["/activity", n.activity]]
-      : []),
+    ["/orders", n.orders],
+    ["/prep", n.prep],
+    ...(user.role === "OWNER" ? [["/products", n.products], ["/zones", n.zones], ["/activity", n.activity]] : []),
   ];
   async function out() {
     "use server";
@@ -27,7 +26,7 @@ export default async function AdminLayout({ children, params }: LayoutProps<"/[l
   }
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 md:grid md:grid-cols-[200px_1fr] md:gap-8">
-      <aside className="mb-6 md:mb-0">
+      <aside className="no-print mb-6 md:mb-0">
         <p className="mb-3 text-sm text-muted">{user.name} · {user.role}</p>
         <nav aria-label="Admin" className="flex flex-wrap gap-2 md:flex-col">
           {items.map(([href, label]) => (
