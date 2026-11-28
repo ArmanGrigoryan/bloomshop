@@ -31,7 +31,7 @@ export default async function ProductsAdmin({ params }: PageProps<"/[lang]/admin
                 <form action={saveVariant.bind(null, lang)} className="grid items-end gap-3 sm:grid-cols-[1fr_110px_100px_100px_auto]">
                   <input type="hidden" name="id" value={v.id} />
                   <div><p className="label">{t.variant}</p><p className="py-2">{pick(v, "name", lang)} <span className="font-mono text-sm text-muted">{v.sku}</span></p></div>
-                  <div><label className="label" htmlFor={`pr-${v.id}`}>{t.price}</label><input id={`pr-${v.id}`} name="price" type="number" min={0} step="0.5" defaultValue={(v.priceCents / 100).toFixed(2)} className="field" /></div>
+                  <div><label className="label" htmlFor={`pr-${v.id}`}>{t.price}</label><input id={`pr-${v.id}`} name="price" type="number" min={0} step="0.01" defaultValue={(v.priceCents / 100).toFixed(2)} className="field" /></div>
                   <div><label className="label" htmlFor={`st-${v.id}`}>{t.stock}</label><input id={`st-${v.id}`} name="stock" type="number" min={0} defaultValue={v.stock} className="field" /></div>
                   <div><label className="label" htmlFor={`lo-${v.id}`}>{t.lowAt}</label><input id={`lo-${v.id}`} name="lowAt" type="number" min={0} defaultValue={v.lowStockAt} className="field" /></div>
                   <button className="btn">{t.save}</button>
